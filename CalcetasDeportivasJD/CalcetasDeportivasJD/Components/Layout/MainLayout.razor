@@ -1,0 +1,22 @@
+﻿@* Components/Layout/MainLayout.razor *@
+@inherits LayoutComponentBase
+
+<NavMenu />
+
+<main style="margin-top: 4.5rem;">
+    <div class="container-fluid px-4">
+        @Body
+    </div>
+</main>
+
+<div id="blazor-error-ui" class="alert alert-danger fixed-bottom m-3 d-none">
+    <environment include="Staging,Production">
+        An error has occurred. This application may no longer respond until reloaded.
+    </environment>
+    <environment include="Development">
+        An unhandled exception has occurred. See browser dev tools for details.
+    </environment>
+    <a href="" class="reload btn btn-sm btn-light">Reload</a>
+    <a class="dismiss btn btn-sm btn-secondary">🗙</a>
+</div>
+

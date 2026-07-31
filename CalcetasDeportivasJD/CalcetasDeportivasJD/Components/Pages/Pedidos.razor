@@ -1,0 +1,136 @@
+﻿@page "/pedidos"
+@using CalcetasDeportivasJD.Data
+@using CalcetasDeportivasJD.Models
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext DbContext
+@rendermode InteractiveServer
+
+<PageTitle>Calcetas JD - Pedidos Realizados</PageTitle>
+
+<div class="container mt-4">
+    <h1>📦 Pedidos Realizados</h1>
+    <p class="lead">Aquí puedes consultar los pedidos que se han generado desde el carrito de compras.</p>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Cargando pedidos...</p>
+        </div>
+    }
+    else if (pedidos == null || !pedidos.Any())
+    {
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-inbox"></i> No hay pedidos registrados aún.
+            <a href="/catalogo" class="alert-link">Ir al catálogo</a>
+        </div>
+    }
+    else
+    {
+        <div class="row mt-4">
+            @foreach (var pedido in pedidos.OrderByDescending(p => p.FechaPedido))
+            {
+                <div class="col-12 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-gradient text-white d-flex justify-content-between align-items-center"
+                             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <h5 class="mb-0">
+                                <i class="bi bi-box-seam me-2"></i> Pedido #@pedido.Id
+                            </h5>
+                            <span class="badge @(pedido.Estado == "Completado" ? "bg-success" : "bg-warning") fs-6">
+                                @pedido.Estado
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <strong><i class="bi bi-person me-1"></i> Cliente:</strong> @pedido.Cliente
+                                </div>
+                                <div class="col-md-4">
+                                    <strong><i class="bi bi-envelope me-1"></i> Email:</strong> @pedido.Email
+                                </div>
+                                <div class="col-md-4">
+                                    <strong><i class="bi bi-calendar me-1"></i> Fecha:</strong> @pedido.FechaPedido.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                                @if (!string.IsNullOrEmpty(pedido.Telefono))
+                                {
+                                    <div class="col-md-4 mt-2">
+                                        <strong><i class="bi bi-telephone me-1"></i> Teléfono:</strong> @pedido.Telefono
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(pedido.Notas))
+                                {
+                                    <div class="col-12 mt-2">
+                                        <strong><i class="bi bi-sticky me-1"></i> Notas:</strong> @pedido.Notas
+                                    </div>
+                                }
+                            </div>
+
+                            <h6 class="fw-bold mt-3">Productos del pedido:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio Unit.</th>
+                                            <th>Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in pedido.Items)
+                                        {
+                                            <tr>
+                                                <td>@item.Producto?.Nombre</td>
+                                                <td>@item.Cantidad</td>
+                                                <td>$@item.PrecioUnitario.ToString("N2")</td>
+                                                <td>$@((item.Cantidad * item.PrecioUnitario).ToString("N2"))</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="fw-bold">
+                                            <td colspan="3" class="text-end">Total del pedido:</td>
+                                            <td>$@pedido.Total.ToString("N2")</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Pedido> pedidos = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPedidos();
+    }
+
+    private async Task CargarPedidos()
+    {
+        try
+        {
+            pedidos = await DbContext.Pedidos
+                .Include(p => p.Items)
+                .ThenInclude(i => i.Producto)
+                .OrderByDescending(p => p.FechaPedido)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error al cargar pedidos: " + ex.Message);
+            pedidos = new();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

@@ -1,0 +1,214 @@
+﻿@page "/catalogo"
+@using CalcetasDeportivasJD.Data
+@using CalcetasDeportivasJD.Models
+@using CalcetasDeportivasJD.Services
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext DbContext
+@inject CarritoService CarritoService
+@rendermode InteractiveServer
+
+<PageTitle>Calcetas Deportivas JD - Catálogo</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📦 Catálogo de Productos</h1>
+        <span class="badge bg-primary fs-6">@productosFiltrados.Count() productos</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(mensajeCarrito))
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+            <span><i class="bi bi-cart-check"></i> @mensajeCarrito</span>
+            <div>
+                <a href="/carrito" class="btn btn-sm btn-outline-success me-2">Ver carrito</a>
+                <button type="button" class="btn-close" @onclick="() => mensajeCarrito = null"></button>
+            </div>
+        </div>
+    }
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4">
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando productos...</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @if (productosFiltrados.Any())
+            {
+                @foreach (var producto in productosFiltrados)
+                {
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card product-card h-100">
+                            <div class="product-img-container">
+                                @if (!string.IsNullOrEmpty(producto.ImagenUrl))
+                                {
+                                    <img src="@producto.ImagenUrl" class="product-img" alt="@producto.Nombre" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                                        <span>Sin imagen</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <span class="category-badge mb-2 d-inline-block">@producto.Categoria</span>
+                                <h5 class="card-title">@producto.Nombre</h5>
+                                <p class="card-text small text-muted flex-grow-1">@producto.Descripcion</p>
+                                <div class="price-tag mb-2">$@producto.Precio.ToString("N2")</div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge @(producto.Stock > 10 ? "bg-success" : producto.Stock > 0 ? "bg-warning" : "bg-danger")">
+                                        @(producto.Stock > 0 ? $"Stock: {producto.Stock}" : "Agotado")
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(producto.Talla))
+                                    {
+                                        <small class="text-muted">Talla: @producto.Talla</small>
+                                    }
+                                </div>
+                                <button class="btn btn-outline-primary btn-sm w-100 mt-auto"
+                                        disabled="@(producto.Stock == 0)"
+                                        @onclick="() => AgregarAlCarrito(producto)">
+                                    <i class="bi bi-cart-plus"></i>
+                                    @(producto.Stock > 0 ? "Agregar al carrito" : "Agotado")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-warning text-center py-5">
+                        <i class="bi bi-exclamation-triangle display-4"></i>
+                        <h4 class="mt-3">No se encontraron productos</h4>
+                        <p>Intenta con otros términos de búsqueda o categorías</p>
+                        <button class="btn btn-primary" @onclick="LimpiarFiltros">
+                            <i class="bi bi-arrow-repeat"></i> Limpiar filtros
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Producto> todosLosProductos = new();
+    private List<Producto> productosFiltrados = new();
+    private List<string> categorias = new();
+    private string searchTerm = "";
+    private string selectedCategory = "";
+    private string sortBy = "nombre_asc";
+    private string? errorMessage;
+    private bool isLoading = true;
+
+    private string? mensajeCarrito; // <-- Mensaje de confirmación
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    private async Task CargarProductos()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            todosLosProductos = await DbContext.Productos
+                .Where(p => p.Activo)
+                .ToListAsync();
+
+            categorias = todosLosProductos
+                            .Select(p => p.Categoria)
+                            .Distinct()
+                            .OrderBy(c => c)
+                            .ToList();
+
+            AplicarFiltros();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error al cargar productos: " + ex.Message;
+            Console.WriteLine($"Error: {ex.Message}");
+            todosLosProductos = new List<Producto>();
+            productosFiltrados = new List<Producto>();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void AplicarFiltros()
+    {
+        var query = todosLosProductos.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var searchLower = searchTerm.ToLower();
+            query = query.Where(p =>
+                p.Nombre.ToLower().Contains(searchLower) ||
+                (p.Descripcion != null && p.Descripcion.ToLower().Contains(searchLower)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectedCategory))
+        {
+            query = query.Where(p => p.Categoria == selectedCategory);
+        }
+
+        query = sortBy switch
+        {
+            "nombre_desc" => query.OrderByDescending(p => p.Nombre),
+            "precio_asc" => query.OrderBy(p => p.Precio),
+            "precio_desc" => query.OrderByDescending(p => p.Precio),
+            "stock_asc" => query.OrderBy(p => p.Stock),
+            _ => query.OrderBy(p => p.Nombre)
+        };
+
+        productosFiltrados = query.ToList();
+    }
+
+    private void LimpiarFiltros()
+    {
+        searchTerm = "";
+        selectedCategory = "";
+        sortBy = "nombre_asc";
+        AplicarFiltros();
+    }
+
+    private async Task AgregarAlCarrito(Producto producto)
+    {
+        try
+        {
+            await CarritoService.AgregarProductoAsync(producto.Id);
+            mensajeCarrito = $"{producto.Nombre} se agregó al carrito.";
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error al agregar al carrito: " + ex.Message);
+            mensajeCarrito = "No se pudo agregar el producto. Intenta de nuevo.";
+        }
+        StateHasChanged(); // Refresca la interfaz para mostrar el mensaje
+    }
+}

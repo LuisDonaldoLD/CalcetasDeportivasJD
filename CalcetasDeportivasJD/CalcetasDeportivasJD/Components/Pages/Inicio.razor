@@ -1,0 +1,299 @@
+﻿@page "/"
+@using CalcetasDeportivasJD.Data
+@using CalcetasDeportivasJD.Models
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext DbContext
+@inject NavigationManager Navigation
+
+<PageTitle>Calcetas Deportivas JD - Inicio</PageTitle>
+
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Calcetas Deportivas JD</h1>
+        <p class="lead">Calidad y rendimiento para tu mejor desempeño deportivo</p>
+        <button type="button" class="btn btn-light btn-lg mt-3" @onclick="IrACatalogo">
+            <i class="bi bi-grid"></i> Ver Catálogo Completo
+        </button>
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="text-center mb-4">✨ Productos Destacados</h2>
+
+    @if (productosDestacados == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p>Cargando...</p>
+        </div>
+    }
+    else if (!productosDestacados.Any())
+    {
+        <div class="alert alert-info">No hay productos disponibles.</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var producto in productosDestacados.Take(3))
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card h-100">
+                        <div class="product-img-container">
+                            @if (!string.IsNullOrEmpty(producto.ImagenUrl))
+                            {
+                                <img src="@producto.ImagenUrl" class="product-img" alt="@producto.Nombre" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <span>Sin imagen</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <span class="category-badge mb-2 d-inline-block">@producto.Categoria</span>
+                            <h5 class="card-title">@producto.Nombre</h5>
+                            <p class="card-text text-muted">@producto.Descripcion</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">$@producto.Precio.ToString("N2")</span>
+                                <span class="badge @(producto.Stock > 0 ? "bg-success" : "bg-danger")">
+                                    @(producto.Stock > 0 ? $"Stock: {producto.Stock}" : "Agotado")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Sección Nosotros -->
+<div class="about-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="display-5 fw-bold">🧦 Sobre Nosotros</h2>
+                <p class="lead">En <strong>Calcetas Deportivas JD</strong>, llevamos más de 15 años fabricando calcetas de alto rendimiento para atletas y entusiastas del deporte. Nuestra pasión por la calidad nos impulsa a utilizar materiales de última generación y técnicas innovadoras para garantizar comodidad, durabilidad y estilo.</p>
+                <p>Contamos con un equipo de diseñadores y técnicos especializados que trabajan día a día para crear productos que superen las expectativas de nuestros clientes. Cada par de calcetas es sometido a rigurosas pruebas de calidad antes de llegar a tus pies.</p>
+                <a href="/catalogo" class="btn btn-outline-primary btn-lg">Conoce nuestros productos</a>
+            </div>
+            <div class="col-md-6">
+                <img src="/images/fabrica.jpg" class="img-fluid rounded shadow" alt="Fábrica Calcetas JD"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/600x400/667eea/ffffff?text=Fábrica+JD';" />
+            </div>
+        </div>
+    </div>
+</div>
+@* Sección Nuestro Proceso *@
+<section class="process-section py-5 mt-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">⚙️ Nuestro Proceso</h2>
+            <p class="lead">Diseñamos, producimos y empacamos prendas de vestir. Todo bajo un mismo techo.</p>
+        </div>
+        <div class="row g-4">
+            @* Paso 1 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-chat-dots-fill display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">1. Asesoría y cotización</h5>
+                        <p class="text-muted">Nuestro equipo se encuentra altamente capacitado para ofrecer asesoría personalizada y cumplir a la perfección todos los requerimientos de cada uno de nuestros clientes.</p>
+                    </div>
+                </div>
+            </div>
+            @* Paso 2 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-pencil-square display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">2. Diseño y propuestas</h5>
+                        <p class="text-muted">Nuestro equipo de diseño son apasionados de lo que hacen. Es por esto que constantemente se encuentran investigando el mercado para entender las tendencias más nuevas y ofrecer a nuestros clientes propuestas satisfactorias.</p>
+                    </div>
+                </div>
+            </div>
+            @* Paso 3 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-gear-fill display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">3. Producción</h5>
+                        <p class="text-muted">Una vez aprobadas las muestras, se crea la orden de producción ejecutada a su perfección por nuestro equipo. Nuestra avanzada logística y estricto control de producción garantiza la trazabilidad de cada producto fabricado por nuestras máquinas.</p>
+                    </div>
+                </div>
+            </div>
+            @* Paso 4 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-clipboard-check-fill display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">4. Inspección de calidad</h5>
+                        <p class="text-muted">La calidad es la base de nuestra empresa. Estamos comprometidos a lograr los más altos estándares de calidad a través de una cultura de cero defectos. Nos aseguramos que el producto final sea de la completa satisfacción de nuestros clientes a través de diferentes filtros y métodos de inspección.</p>
+                    </div>
+                </div>
+            </div>
+            @* Paso 5 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-tags-fill display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">5. Etiquetado y empacado</h5>
+                        <p class="text-muted">De nuestra fábrica a los estantes de las tiendas. Queremos facilitarle las cosas a nuestros clientes, por eso entregamos también sus productos etiquetados y empacados de acuerdo a sus especificaciones para que estén listos para ser comercializados.</p>
+                    </div>
+                </div>
+            </div>
+            @* Paso 6 *@
+            <div class="col-md-4">
+                <div class="card process-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="process-icon mb-3">
+                            <i class="bi bi-truck display-5 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">6. Entrega final y envío</h5>
+                        <p class="text-muted">Cumplimos siempre con el tiempo y forma de nuestras entregas ya que sabemos que las fechas de entrega son cruciales en este negocio. Manejamos opciones de envío para hacer entregas eficaces en territorio nacional o en el extranjero y asegurarnos de que los clientes reciban sus productos en tiempo y forma.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@* Sección Soluciones *@
+<section class="solutions-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">💡 Soluciones</h2>
+            <p class="lead">Llevamos el diseño de tu producto a la realidad a un costo competitivo.</p>
+        </div>
+        <div class="row g-5 align-items-center">
+            @* Columna izquierda: Marca emergente *@
+            <div class="col-md-6">
+                <div class="solution-card p-4 bg-white rounded shadow-sm h-100">
+                    <div class="text-center mb-3">
+                        @if (File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-emergente.jpg")))
+                        {
+                            <img src="/images/soluciones-emergente.jpg" alt="Marca emergente" class="img-fluid rounded mb-3" style="max-height: 300px;" />
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/500x300/43e97b/ffffff?text=Marca+Emergente" alt="Marca emergente" class="img-fluid rounded mb-3" style="max-height: 300px;" />
+                        }
+                    </div>
+                    <h4 class="fw-bold"><i class="bi bi-lightbulb-fill text-warning me-2"></i>¿Eres una marca emergente?</h4>
+                    <p class="text-muted">Podemos producir volúmenes pequeños</p>
+                    <p>A diferencia de manufactureras orientales, nosotros fabricamos también pedidos de menor volumen a un precio competitivo. Nuestro equipo te guiará durante cada etapa del proceso para asegurarnos que tu producto quede tal cual lo imaginaste.</p>
+                </div>
+            </div>
+            @* Columna derecha: Producción en serie *@
+            <div class="col-md-6">
+                <div class="solution-card p-4 bg-white rounded shadow-sm h-100">
+                    <div class="text-center mb-3">
+                        @if (File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-serie.jpg")))
+                        {
+                            <img src="/images/soluciones-serie.jpg" alt="Producción en serie" class="img-fluid rounded mb-3" style="max-height: 300px;" />
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/500x300/4facfe/ffffff?text=Producción+en+Serie" alt="Producción en serie" class="img-fluid rounded mb-3" style="max-height: 300px;" />
+                        }
+                    </div>
+                    <h4 class="fw-bold"><i class="bi bi-building-fill text-primary me-2"></i>¿Buscas producciones en serie para tu marca existente?</h4>
+                    <p class="text-muted">Contamos con un estricto control de producción</p>
+                    <p>Contamos con un estricto control de producción que garantiza la calidad y trazabilidad de todos nuestros pedidos, lo que nos permite entregar a nuestros clientes en tiempo y forma. Contamos con un surtido y variado almacén de materias primas para tu elección de colores y fibras.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Sección de características -->
+<div class="container my-5">
+    <div class="row mt-5 mb-5 features-section">
+        <div class="col-md-4 text-center">
+            <div class="feature-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+            <h4>Envío Gratis</h4>
+            <p class="text-muted">En compras mayores a $999 MXN</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="feature-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h4>Garantía de Calidad</h4>
+            <p class="text-muted">30 días de garantía en todos nuestros productos</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="feature-icon">
+                <i class="bi bi-headset"></i>
+            </div>
+            <h4>Soporte 24/7</h4>
+            <p class="text-muted">Estamos para ayudarte cuando lo necesites</p>
+        </div>
+    </div>
+</div>
+
+<div class="footer-jd text-center mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5>🧦CalcetasDeportivas JD</h5>
+                <p class="small">Fábrica especializada en calcetas deportivas de alto rendimiento</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Contacto</h5>
+                <p class="small">
+                    <i class="bi bi-envelope"></i> calcetasdeportivas@calcetasjd.com<br>
+                    <i class="bi bi-telephone"></i> (553) 527-2012
+                </p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Síguenos</h5>
+                <div class="social-icons">
+                    <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="text-white"><i class="bi bi-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <p class="mb-0 small">© 2024 Calcetas Deportivas JD - Todos los derechos reservados</p>
+    </div>
+</div>
+
+@code {
+    private List<Producto>? productosDestacados;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            productosDestacados = await DbContext.Productos
+                .Where(p => p.Activo && p.Stock > 0)
+                .OrderByDescending(p => p.FechaCreacion)
+                .Take(6)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error al cargar productos destacados: " + ex.Message);
+            productosDestacados = new List<Producto>();
+        }
+    }
+
+    private void IrACatalogo()
+    {
+        Navigation.NavigateTo("/catalogo");
+    }
+}
+
+

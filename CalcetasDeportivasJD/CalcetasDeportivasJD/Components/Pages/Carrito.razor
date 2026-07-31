@@ -1,0 +1,250 @@
+﻿@page "/carrito"
+@using CalcetasDeportivasJD.Services
+@using CalcetasDeportivasJD.Models
+@inject CarritoService CarritoService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Calcetas JD - Mi Carrito</PageTitle>
+
+<div class="container mt-4">
+    <h1>🛒 Mi Carrito de Compras</h1>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+        </div>
+    }
+
+    @if (successMessage != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @successMessage
+            <button type="button" class="btn-close" @onclick="() => successMessage = null"></button>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Cargando carrito...</p>
+        </div>
+    }
+    else if (items == null || !items.Any())
+    {
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-cart-x"></i> Tu carrito está vacío.
+            <a href="/catalogo" class="alert-link">Ir al catálogo</a>
+        </div>
+    }
+    else if (pedidoConfirmado)
+    {
+        @* Mensaje de compra exitosa *@
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill display-1 text-success"></i>
+            </div>
+            <h2 class="fw-bold text-success">¡Compra Confirmada!</h2>
+            <p class="lead">Tu pedido ha sido registrado exitosamente.</p>
+            <p class="text-muted">Número de pedido: <strong>#@pedidoId</strong></p>
+            <p class="text-muted">Total: <strong>$@pedidoTotal.ToString("N2")</strong></p>
+            <div class="mt-4">
+                <a href="/pedidos" class="btn btn-primary btn-lg me-2">
+                    <i class="bi bi-box-seam"></i> Ver mis pedidos
+                </a>
+                <a href="/catalogo" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-cart"></i> Seguir comprando
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @* Mostrar items del carrito *@
+        <div class="table-responsive mt-4">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio unitario</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@(item.Producto?.ImagenUrl ?? "/images/productos/placeholder.jpg")"
+                                     alt="@item.Producto?.Nombre" style="width:60px; height:60px; object-fit:cover;" class="me-2 rounded" />
+                                @item.Producto?.Nombre
+                            </td>
+                            <td>$@item.Producto?.Precio.ToString("N2")</td>
+                            <td>@item.Cantidad</td>
+                            <td>$@(((item.Producto?.Precio ?? 0) * item.Cantidad).ToString("N2"))</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" @onclick="() => EliminarItem(item.Id)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr class="fw-bold fs-5">
+                        <td colspan="3" class="text-end">Total:</td>
+                        <td>$@total.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        @* Formulario de confirmación *@
+        <div class="card shadow mt-4">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0"><i class="bi bi-person-check"></i> Datos para confirmar la compra</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nombre completo *</label>
+                        <input type="text" class="form-control" @bind="clienteNombre" placeholder="Tu nombre completo" />
+                        @if (mostrarValidacion && string.IsNullOrWhiteSpace(clienteNombre))
+                        {
+                            <small class="text-danger">El nombre es obligatorio</small>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Email *</label>
+                        <input type="email" class="form-control" @bind="clienteEmail" placeholder="correo@ejemplo.com" />
+                        @if (mostrarValidacion && string.IsNullOrWhiteSpace(clienteEmail))
+                        {
+                            <small class="text-danger">El email es obligatorio</small>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Teléfono (opcional)</label>
+                        <input type="text" class="form-control" @bind="clienteTelefono" placeholder="555-1234" />
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-between">
+                    <button class="btn btn-success btn-lg" @onclick="ConfirmarCompra">
+                        <i class="bi bi-check-circle"></i> Confirmar Compra
+                    </button>
+                    <button class="btn btn-outline-danger" @onclick="VaciarCarrito">
+                        <i class="bi bi-trash"></i> Vaciar carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="/catalogo" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Seguir comprando
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CarritoItem> items = new();
+    private bool isLoading = true;
+    private decimal total = 0;
+    private string? errorMessage;
+    private string? successMessage;
+
+    // Variables del formulario de confirmación
+    private string clienteNombre = "";
+    private string clienteEmail = "";
+    private string clienteTelefono = "";
+    private bool mostrarValidacion = false;
+
+    // Variables para la compra exitosa
+    private bool pedidoConfirmado = false;
+    private int pedidoId = 0;
+    private decimal pedidoTotal = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarItems();
+    }
+
+    private async Task CargarItems()
+    {
+        isLoading = true;
+        try
+        {
+            items = await CarritoService.ObtenerItemsAsync();
+            total = items.Sum(i => (i.Producto?.Precio ?? 0) * i.Cantidad);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error cargando carrito: " + ex.Message);
+            items = new();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task EliminarItem(int id)
+    {
+        await CarritoService.EliminarItemAsync(id);
+        await CargarItems();
+    }
+
+    private async Task VaciarCarrito()
+    {
+        await CarritoService.VaciarCarritoAsync();
+        items = new();
+        total = 0;
+    }
+
+    private async Task ConfirmarCompra()
+    {
+        mostrarValidacion = true;
+
+        if (string.IsNullOrWhiteSpace(clienteNombre) || string.IsNullOrWhiteSpace(clienteEmail))
+        {
+            errorMessage = "Por favor completa los campos obligatorios (Nombre y Email).";
+            return;
+        }
+
+        if (!clienteEmail.Contains("@") || !clienteEmail.Contains("."))
+        {
+            errorMessage = "Por favor ingresa un email válido.";
+            return;
+        }
+
+        try
+        {
+            var pedido = await CarritoService.ConfirmarCompraAsync(
+                clienteNombre,
+                clienteEmail,
+                string.IsNullOrWhiteSpace(clienteTelefono) ? null : clienteTelefono
+            );
+
+            // Guardar datos de la compra exitosa
+            pedidoId = pedido.Id;
+            pedidoTotal = pedido.Total;
+            pedidoConfirmado = true;
+
+            // Limpiar variables del formulario
+            mostrarValidacion = false;
+            clienteNombre = "";
+            clienteEmail = "";
+            clienteTelefono = "";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error al confirmar la compra: " + ex.Message;
+        }
+    }
+}
