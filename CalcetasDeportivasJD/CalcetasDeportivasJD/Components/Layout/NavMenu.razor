@@ -1,43 +1,84 @@
 ﻿@* Components/Layout/NavMenu.razor *@
-<nav class="navbar navbar-expand-lg shadow-sm" style="background-color: #ffffff;">
+<nav class="navbar navbar-expand-lg fixed-top modern-navbar">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/" style="color: #000000; font-size: 1.5rem;">
-            <span class="me-2">🧦</span> Calcetas JD
+        <a class="navbar-brand" href="/">
+            <img src="/images/logo-jd.png" alt="Calcetas JD" class="brand-logo"
+                 onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="brand-icon" style="display: none;">🧦</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+
+        <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <NavLink class="nav-link" href="/" Match="NavLinkMatch.All" style="color: #000000 !important;">
-                        <i class="bi bi-house-door me-1"></i> Inicio
+                    <NavLink class="nav-link modern-link" href="/" Match="NavLinkMatch.All">
+                        <i class="bi bi-house-door-fill me-1"></i>
+                        <span>Inicio</span>
                     </NavLink>
                 </li>
+
                 <li class="nav-item">
-                    <NavLink class="nav-link" href="catalogo" style="color: #000000 !important;">
-                        <i class="bi bi-grid me-1"></i> Catálogo
+                    <NavLink class="nav-link modern-link" href="catalogo">
+                        <i class="bi bi-grid-fill me-1"></i>
+                        <span>Catálogo</span>
                     </NavLink>
                 </li>
+
                 <li class="nav-item">
-                    <NavLink class="nav-link" href="admin" style="color: #000000 !important;">
-                        <i class="bi bi-gear me-1"></i> Admin Productos
+                    <NavLink class="nav-link modern-link" href="carrito">
+                        <i class="bi bi-cart-fill me-1"></i>
+                        <span>Carrito</span>
                     </NavLink>
                 </li>
+
                 <li class="nav-item">
-                    <NavLink class="nav-link" href="carrito" style="color: #000000 !important;">
-                        <i class="bi bi-cart me-1"></i> Mi Carrito
+                    <NavLink class="nav-link modern-link" href="pedidos">
+                        <i class="bi bi-box-seam-fill me-1"></i>
+                        <span>Pedidos</span>
                     </NavLink>
                 </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="pedidos" style="color: #000000 !important;">
-                        <i class="bi bi-box-seam me-1"></i> Pedidos
-                    </NavLink>
+
+                @* Dropdown de Administración *@
+                <li class="nav-item dropdown">
+                    <a class="nav-link modern-link dropdown-toggle" href="#" id="adminDropdown" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-shield-lock-fill me-1"></i>
+                        <span>Administración</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end admin-dropdown" aria-labelledby="adminDropdown">
+                        <li>
+                            <h6 class="dropdown-header">
+                                <i class="bi bi-gear-fill me-2"></i>Panel de Control
+                            </h6>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <NavLink class="dropdown-item" href="admin">
+                                <i class="bi bi-box-fill me-2"></i>Productos
+                                <small class="text-muted d-block">Gestionar catálogo</small>
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink class="dropdown-item" href="admin/contactos">
+                                <i class="bi bi-envelope-fill me-2"></i>Mensajes
+                                <small class="text-muted d-block">Bandeja de contacto</small>
+                            </NavLink>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                   
+                    </ul>
                 </li>
+
             </ul>
         </div>
     </div>
 </nav>
+
+
+
 
 

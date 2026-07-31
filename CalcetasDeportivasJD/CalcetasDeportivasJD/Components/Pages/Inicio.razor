@@ -2,11 +2,13 @@
 @using CalcetasDeportivasJD.Data
 @using CalcetasDeportivasJD.Models
 @using Microsoft.EntityFrameworkCore
+@using System.ComponentModel.DataAnnotations
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
 
 <PageTitle>Calcetas Deportivas JD - Inicio</PageTitle>
 
+@* Hero Section *@
 <div class="hero-section text-center">
     <div class="container">
         <h1 class="display-4 fw-bold">Calcetas Deportivas JD</h1>
@@ -17,8 +19,9 @@
     </div>
 </div>
 
+@* Productos Destacados *@
 <div class="container">
-    <h2 class="text-center mb-4">✨ Productos Destacados</h2>
+    <h2 class="text-center mb-4">✨ Productos Destacados ✨</h2>
 
     @if (productosDestacados == null)
     {
@@ -66,25 +69,45 @@
             }
         </div>
     }
-</div>
 
-<!-- Sección Nosotros -->
-<div class="about-section">
-    <div class="container">
+    @* Sección Nosotros *@
+    <section class="about-section py-5 mt-5">
         <div class="row align-items-center">
             <div class="col-md-6">
-                <h2 class="display-5 fw-bold">🧦 Sobre Nosotros</h2>
-                <p class="lead">En <strong>Calcetas Deportivas JD</strong>, llevamos más de 15 años fabricando calcetas de alto rendimiento para atletas y entusiastas del deporte. Nuestra pasión por la calidad nos impulsa a utilizar materiales de última generación y técnicas innovadoras para garantizar comodidad, durabilidad y estilo.</p>
-                <p>Contamos con un equipo de diseñadores y técnicos especializados que trabajan día a día para crear productos que superen las expectativas de nuestros clientes. Cada par de calcetas es sometido a rigurosas pruebas de calidad antes de llegar a tus pies.</p>
-                <a href="/catalogo" class="btn btn-outline-primary btn-lg">Conoce nuestros productos</a>
+                <h2 class="fw-bold mb-4">🧦 Sobre Nosotros</h2>
+                <p class="lead">
+                    En <strong>Calcetas Deportivas JD</strong> nos apasiona crear las mejores calcetas para deportistas.
+                    Con más de 10 años de experiencia, fabricamos productos de alta calidad utilizando materiales
+                    técnicos que mejoran el rendimiento y la comodidad en cada paso.
+                </p>
+                <p>
+                    Nuestra fábrica cuenta con tecnología de punta y un equipo comprometido con la innovación.
+                    Cada par de calcetas es diseñado para soportar las exigencias de los atletas más rigurosos,
+                    sin descuidar el estilo y la durabilidad.
+                </p>
+                <p>
+                    <strong>Misión:</strong> Brindar soluciones textiles deportivas que potencien el desempeño
+                    y la confianza de nuestros clientes.
+                </p>
+                <p>
+                    <strong>Visión:</strong> Ser líderes en el mercado de calcetas deportivas en Latinoamérica,
+                    reconocidos por nuestra calidad e innovación.
+                </p>
             </div>
-            <div class="col-md-6">
-                <img src="/images/fabrica.jpg" class="img-fluid rounded shadow" alt="Fábrica Calcetas JD"
-                     onerror="this.onerror=null; this.src='https://via.placeholder.com/600x400/667eea/ffffff?text=Fábrica+JD';" />
+            <div class="col-md-6 text-center">
+                @if (System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/fabrica.jpg")))
+                {
+                    <img src="/images/fabrica.jpg" alt="Fábrica de Calcetas JD" class="img-fluid rounded shadow" style="max-height: 400px;" />
+                }
+                else
+                {
+                    <img src="https://via.placeholder.com/600x400/667eea/ffffff?text=Fábrica+JD" alt="Fábrica de Calcetas JD" class="img-fluid rounded shadow" style="max-height: 400px;" />
+                }
             </div>
         </div>
-    </div>
+    </section>
 </div>
+
 @* Sección Nuestro Proceso *@
 <section class="process-section py-5 mt-5">
     <div class="container">
@@ -93,7 +116,6 @@
             <p class="lead">Diseñamos, producimos y empacamos prendas de vestir. Todo bajo un mismo techo.</p>
         </div>
         <div class="row g-4">
-            @* Paso 1 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -105,7 +127,6 @@
                     </div>
                 </div>
             </div>
-            @* Paso 2 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -117,7 +138,6 @@
                     </div>
                 </div>
             </div>
-            @* Paso 3 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -129,7 +149,6 @@
                     </div>
                 </div>
             </div>
-            @* Paso 4 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -141,7 +160,6 @@
                     </div>
                 </div>
             </div>
-            @* Paso 5 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -153,7 +171,6 @@
                     </div>
                 </div>
             </div>
-            @* Paso 6 *@
             <div class="col-md-4">
                 <div class="card process-card h-100 border-0 shadow-sm">
                     <div class="card-body text-center p-4">
@@ -168,6 +185,7 @@
         </div>
     </div>
 </section>
+
 @* Sección Soluciones *@
 <section class="solutions-section py-5">
     <div class="container">
@@ -176,11 +194,10 @@
             <p class="lead">Llevamos el diseño de tu producto a la realidad a un costo competitivo.</p>
         </div>
         <div class="row g-5 align-items-center">
-            @* Columna izquierda: Marca emergente *@
             <div class="col-md-6">
                 <div class="solution-card p-4 bg-white rounded shadow-sm h-100">
                     <div class="text-center mb-3">
-                        @if (File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-emergente.jpg")))
+                        @if (System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-emergente.jpg")))
                         {
                             <img src="/images/soluciones-emergente.jpg" alt="Marca emergente" class="img-fluid rounded mb-3" style="max-height: 300px;" />
                         }
@@ -194,11 +211,10 @@
                     <p>A diferencia de manufactureras orientales, nosotros fabricamos también pedidos de menor volumen a un precio competitivo. Nuestro equipo te guiará durante cada etapa del proceso para asegurarnos que tu producto quede tal cual lo imaginaste.</p>
                 </div>
             </div>
-            @* Columna derecha: Producción en serie *@
             <div class="col-md-6">
                 <div class="solution-card p-4 bg-white rounded shadow-sm h-100">
                     <div class="text-center mb-3">
-                        @if (File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-serie.jpg")))
+                        @if (System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/soluciones-serie.jpg")))
                         {
                             <img src="/images/soluciones-serie.jpg" alt="Producción en serie" class="img-fluid rounded mb-3" style="max-height: 300px;" />
                         }
@@ -215,45 +231,145 @@
         </div>
     </div>
 </section>
-<!-- Sección de características -->
-<div class="container my-5">
-    <div class="row mt-5 mb-5 features-section">
-        <div class="col-md-4 text-center">
-            <div class="feature-icon">
-                <i class="bi bi-truck"></i>
-            </div>
-            <h4>Envío Gratis</h4>
-            <p class="text-muted">En compras mayores a $999 MXN</p>
+
+@* Sección Contacto *@
+<section class="contact-section py-5 mt-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">📬 Contacto</h2>
+            <p class="lead">Estamos aquí para ayudarte. Contáctanos por cualquier medio.</p>
         </div>
-        <div class="col-md-4 text-center">
-            <div class="feature-icon">
-                <i class="bi bi-shield-check"></i>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="contact-info h-100 p-4 bg-white rounded shadow-sm">
+                    <h4 class="fw-bold mb-4">Información de Contacto</h4>
+
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-geo-alt-fill fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Dirección</h6>
+                            <p class="text-muted mb-0">Av. Principal #123, Col. Centro<br>Ciudad Deportiva, CP 12345</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-telephone-fill fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Teléfono</h6>
+                            <p class="text-muted mb-0">
+                                <a href="tel:+525551234567" class="text-decoration-none text-muted">(555) 123-4567</a><br>
+                                <small>Lun - Vie: 9:00 - 18:00</small>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-envelope-fill fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Email</h6>
+                            <p class="text-muted mb-0">
+                                <a href="mailto:ventas@calcetasjd.com" class="text-decoration-none text-muted">ventas@calcetasjd.com</a><br>
+                                <a href="mailto:soporte@calcetasjd.com" class="text-decoration-none text-muted">soporte@calcetasjd.com</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start">
+                        <div class="contact-icon me-3">
+                            <i class="bi bi-share-fill fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Síguenos</h6>
+                            <div class="social-links mt-2">
+                                <a href="#" class="text-primary me-2 fs-5"><i class="bi bi-facebook"></i></a>
+                                <a href="#" class="text-primary me-2 fs-5"><i class="bi bi-instagram"></i></a>
+                                <a href="#" class="text-primary me-2 fs-5"><i class="bi bi-twitter-x"></i></a>
+                                <a href="#" class="text-primary fs-5"><i class="bi bi-whatsapp"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h4>Garantía de Calidad</h4>
-            <p class="text-muted">30 días de garantía en todos nuestros productos</p>
-        </div>
-        <div class="col-md-4 text-center">
-            <div class="feature-icon">
-                <i class="bi bi-headset"></i>
+
+            <div class="col-lg-8">
+                <div class="contact-form h-100 p-4 bg-white rounded shadow-sm">
+                    <h4 class="fw-bold mb-4">Envíanos un mensaje</h4>
+                    <EditForm Model="@contactoModel" OnValidSubmit="@EnviarContacto" FormName="contactoForm">
+                        <DataAnnotationsValidator />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Nombre *</label>
+                                <InputText @bind-Value="contactoModel.Nombre" class="form-control" placeholder="Tu nombre" />
+                                <ValidationMessage For="() => contactoModel.Nombre" class="text-danger" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email *</label>
+                                <InputText @bind-Value="contactoModel.Email" class="form-control" placeholder="tu@email.com" />
+                                <ValidationMessage For="() => contactoModel.Email" class="text-danger" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Teléfono</label>
+                                <InputText @bind-Value="contactoModel.Telefono" class="form-control" placeholder="(555) 000-0000" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Asunto *</label>
+                                <InputText @bind-Value="contactoModel.Asunto" class="form-control" placeholder="¿En qué podemos ayudarte?" />
+                                <ValidationMessage For="() => contactoModel.Asunto" class="text-danger" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Mensaje *</label>
+                                <InputTextArea @bind-Value="contactoModel.Mensaje" class="form-control" rows="5" placeholder="Escribe tu mensaje aquí..."></InputTextArea>
+                                <ValidationMessage For="() => contactoModel.Mensaje" class="text-danger" />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" disabled="@enviando">
+                                    @if (enviando)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        <span>Enviando...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-send-fill me-2"></i>
+                                        <span>Enviar Mensaje</span>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    </EditForm>
+
+                    @if (mensajeEnviado)
+                    {
+                        <div class="alert alert-success mt-4 animate__animated animate__fadeIn" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            ¡Mensaje enviado con éxito! Nos pondremos en contacto contigo pronto.
+                        </div>
+                    }
+                </div>
             </div>
-            <h4>Soporte 24/7</h4>
-            <p class="text-muted">Estamos para ayudarte cuando lo necesites</p>
         </div>
     </div>
-</div>
+</section>
 
+@* Footer *@
 <div class="footer-jd text-center mt-5">
     <div class="container">
         <div class="row">
             <div class="col-md-4 mb-3">
-                <h5>🧦CalcetasDeportivas JD</h5>
+                <h5>🧦 Calcetas JD</h5>
                 <p class="small">Fábrica especializada en calcetas deportivas de alto rendimiento</p>
             </div>
             <div class="col-md-4 mb-3">
                 <h5>Contacto</h5>
                 <p class="small">
-                    <i class="bi bi-envelope"></i> calcetasdeportivas@calcetasjd.com<br>
-                    <i class="bi bi-telephone"></i> (553) 527-2012
+                    <i class="bi bi-envelope"></i> ventas@calcetasjd.com<br>
+                    <i class="bi bi-telephone"></i> (555) 123-4567
                 </p>
             </div>
             <div class="col-md-4 mb-3">
@@ -273,14 +389,24 @@
 @code {
     private List<Producto>? productosDestacados;
 
+    // Modelo para el formulario de contacto
+    private ContactoModel contactoModel = new();
+    private bool enviando = false;
+    private bool mensajeEnviado = false;
+
     protected override async Task OnInitializedAsync()
+    {
+        await CargarProductosDestacados();
+    }
+
+    private async Task CargarProductosDestacados()
     {
         try
         {
             productosDestacados = await DbContext.Productos
                 .Where(p => p.Activo && p.Stock > 0)
                 .OrderByDescending(p => p.FechaCreacion)
-                .Take(6)
+                .Take(3)
                 .ToListAsync();
         }
         catch (Exception ex)
@@ -293,6 +419,68 @@
     private void IrACatalogo()
     {
         Navigation.NavigateTo("/catalogo");
+    }
+
+    // Clase interna para el formulario de contacto
+    public class ContactoModel
+    {
+        [Required(ErrorMessage = "El nombre es obligatorio")]
+        public string Nombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El email es obligatorio")]
+        [EmailAddress(ErrorMessage = "Email no válido")]
+        public string Email { get; set; } = string.Empty;
+
+        public string? Telefono { get; set; }
+
+        [Required(ErrorMessage = "El asunto es obligatorio")]
+        public string Asunto { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El mensaje es obligatorio")]
+        public string Mensaje { get; set; } = string.Empty;
+    }
+
+    private async Task EnviarContacto()
+    {
+        enviando = true;
+
+        try
+        {
+            // Crear el registro de contacto
+            var nuevoContacto = new Contacto
+            {
+                Nombre = contactoModel.Nombre,
+                Email = contactoModel.Email,
+                Telefono = contactoModel.Telefono,
+                Asunto = contactoModel.Asunto,
+                Mensaje = contactoModel.Mensaje,
+                FechaEnvio = DateTime.UtcNow,
+                Leido = false
+            };
+
+            // Guardar en la base de datos
+            DbContext.Contactos.Add(nuevoContacto);
+            await DbContext.SaveChangesAsync();
+
+            mensajeEnviado = true;
+            contactoModel = new ContactoModel(); // Limpiar formulario
+
+            // Ocultar mensaje de éxito después de 5 segundos
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(5000);
+                mensajeEnviado = false;
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al guardar contacto: {ex.Message}");
+        }
+        finally
+        {
+            enviando = false;
+        }
     }
 }
 

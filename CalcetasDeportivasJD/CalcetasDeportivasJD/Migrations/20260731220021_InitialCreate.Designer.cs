@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace CalcetasDeportivasJD.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260730161232_PedidosAdded")]
-    partial class PedidosAdded
+    [Migration("20260731220021_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,7 +37,7 @@ namespace CalcetasDeportivasJD.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("FechaAgregado")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("ProductoId")
                         .HasColumnType("integer");
@@ -52,6 +52,49 @@ namespace CalcetasDeportivasJD.Migrations
                     b.HasIndex("ProductoId");
 
                     b.ToTable("CarritoItems");
+                });
+
+            modelBuilder.Entity("CalcetasDeportivasJD.Models.Contacto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Asunto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("FechaEnvio")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Leido")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Contactos");
                 });
 
             modelBuilder.Entity("CalcetasDeportivasJD.Models.Pedido", b =>
@@ -78,7 +121,7 @@ namespace CalcetasDeportivasJD.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("FechaPedido")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Notas")
                         .HasMaxLength(500)
@@ -146,7 +189,7 @@ namespace CalcetasDeportivasJD.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("ImagenUrl")
                         .HasMaxLength(200)

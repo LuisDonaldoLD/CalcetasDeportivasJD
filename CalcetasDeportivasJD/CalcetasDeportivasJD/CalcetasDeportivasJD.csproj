@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="Azure.Core" Version="1.60.0" />
     <PackageReference Include="Magick.NET.Core" Version="14.16.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.10" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
