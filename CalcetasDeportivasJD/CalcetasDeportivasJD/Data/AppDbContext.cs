@@ -15,6 +15,7 @@ namespace CalcetasDeportivasJD.Data
         public DbSet<CarritoItem> CarritoItems { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<PedidoItem> PedidoItems { get; set; }
+        public DbSet<Contacto> Contactos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
